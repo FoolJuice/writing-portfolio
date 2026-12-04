@@ -14,7 +14,7 @@ body { margin: 0; background: #fbf7f3; color: #242424; font: 18px/1.5 Georgia, s
 .site-header { text-align: center; padding: 28px 20px 12px; }
 .brand { display: inline-block; font-size: clamp(24px, 4vw, 36px); text-decoration: none; }
 nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin-top: 12px; }
-nav a { font: 700 16px/1.5 Qilka, Georgia, serif; }
+nav a { font: 700 16px/1.5 Champagne, Georgia, serif; }
 nav a[aria-current="page"] { text-decoration-thickness: 2px; }
 a { color: inherit; text-underline-offset: .18em; }
 a:hover, a:focus-visible { color: #00573e; }

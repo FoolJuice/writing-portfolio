@@ -1,0 +1,35 @@
+@font-face {
+  font-family: Copyduck;
+  src: url('copyduck.woff') format('woff');
+  font-display: swap;
+}
+@font-face {
+  font-family: Champagne;
+  src: url('champagne.woff') format('woff');
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fbf7f3; color: #242424; font: 18px/1.5 Georgia, serif; }
+.site-header { text-align: center; padding: 28px 20px 12px; }
+.brand { display: inline-block; font-size: clamp(24px, 4vw, 36px); text-decoration: none; }
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin-top: 12px; }
+nav a { font-size: 16px; }
+nav a[aria-current="page"] { text-decoration-thickness: 2px; }
+a { color: inherit; text-underline-offset: .18em; }
+a:hover, a:focus-visible { color: #00573e; }
+main { margin-inline: auto; max-width: 940px; padding: 20px 20px 48px; }
+.hero { background: #232428; color: #fff; padding: clamp(30px, 8vw, 100px) 22px; text-align: center; }
+.hero h1 { font-size: clamp(32px, 5vw, 56px); line-height: 1.12; margin: 0 auto; max-width: 720px; }
+.hero a { display: inline-block; margin: 8px; color: #fff; }
+.featured { display: grid; gap: 16px; padding-inline-start: 22px; }
+.archive-page { background: #4dffba; }
+.archive { max-width: 800px; margin-inline: auto; padding: clamp(18px, 4vw, 40px); text-align: center; font: 700 18px/1.5 Champagne, Georgia, serif; }
+.archive h2, .archive h3 { font-family: Copyduck, Georgia, serif; font-weight: 400; }
+.archive h3 { display: flex; align-items: center; gap: clamp(12px, 3vw, 24px); background: #000; color: #fff; padding: 8px 12px; margin-bottom: 0; }
+.archive h3::before, .archive h3::after { content: ''; flex: 1; border-top: 1px solid #fff; }
+.archive a { text-decoration-thickness: 1px; text-decoration-color: #767676; overflow-wrap: anywhere; }
+.archive a:hover, .archive a:focus-visible { text-decoration-thickness: 2px; }
+.year-links a { display: inline-block; padding: 4px 6px; text-decoration-color: currentColor; }
+.articles { list-style: none; padding: 20px 0 0; }
+.articles:has(+ h3) { padding-bottom: 20px; }
+.articles li { margin-block: .35em; }

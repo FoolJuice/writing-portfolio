@@ -5,6 +5,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Article Archive | Jake Buchalter</title>
 <link rel="stylesheet" href="styles.css">
+<style>
+  .publication-filter { margin: 1.25rem 0; }
+  .publication-filter select { font: inherit; color: inherit; background: #fbf7f3; border: 1px solid currentColor; border-radius: 4px; padding: .4em .65em; margin-inline: .45em; }
+  .publication-filter [role="status"] { margin: .35em 0 0; }
+  .archive [hidden] { display: none; }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const archive = document.querySelector('.archive');
+  const yearLinks = archive.querySelector('.year-links');
+  const format = new Intl.NumberFormat();
+  const publications = ['Game Rant', 'TheGamer', 'CBR', 'Gamepur'];
+  const counts = new Map(publications.map(name => [name, 0]));
+  const yearSections = Array.from(yearLinks.querySelectorAll('a'), link => {
+    const heading = document.getElementById(link.hash.slice(1));
+    const list = heading.nextElementSibling;
+    const articles = Array.from(list.children, item => {
+      const publication = item.textContent.match(/\(([^()]+)\)\s*$/)?.[1];
+      if (counts.has(publication)) counts.set(publication, counts.get(publication) + 1);
+      return { item, publication };
+    });
+    return { link, heading, list, articles };
+  });
+  const total = yearSections.reduce((sum, year) => sum + year.articles.length, 0);
+  const controls = document.createElement('div');
+  controls.className = 'publication-filter';
+  const label = document.createElement('label');
+  label.htmlFor = 'archive-publication';
+  label.textContent = 'Filter by publication';
+  const select = document.createElement('select');
+  select.id = label.htmlFor;
+  select.add(new Option('All publications (' + format.format(total) + ')', ''));
+  for (const [publication, count] of counts) {
+    select.add(new Option(publication + ' (' + format.format(count) + ')', publication));
+  }
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  controls.append(label, select, status);
+  archive.querySelector('#browse-archive').before(controls);
+
+  function update() {
+    const selected = select.value;
+    const visibleYears = [];
+    let shown = 0;
+    for (const year of yearSections) {
+      let visible = 0;
+      for (const { item, publication } of year.articles) {
+        item.hidden = Boolean(selected && publication !== selected);
+        if (!item.hidden) visible++;
+      }
+      year.heading.hidden = year.list.hidden = visible === 0;
+      if (visible) visibleYears.push(year.link);
+      shown += visible;
+    }
+    yearLinks.replaceChildren();
+    visibleYears.forEach((link, index) => {
+      if (index) yearLinks.append(' · ');
+      yearLinks.append(link);
+    });
+    status.textContent = format.format(shown) + ' of ' + format.format(total) + ' articles';
+  }
+
+  select.addEventListener('change', update);
+  update();
+});
+</script>
 </head>
 <body class="archive-page">
 <header class="site-header">

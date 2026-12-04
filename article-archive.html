@@ -8,6 +8,7 @@
 <style>
   .publication-filter { margin: 1.25rem 0; }
   .publication-filter select { font: inherit; color: inherit; background: #fbf7f3; border: 1px solid currentColor; border-radius: 4px; padding: .4em .65em; margin-inline: .45em; }
+  .publication-filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem; margin-block: .5rem; }
   .publication-filter [role="status"] { margin: .35em 0 0; }
   .archive [hidden] { display: none; }
 </style>
@@ -26,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (counts.has(publication)) counts.set(publication, counts.get(publication) + 1);
       return { item, publication };
     });
-    return { link, heading, list, articles };
+    return { link, heading, list, articles, year: heading.textContent.trim() };
   });
   const total = yearSections.reduce((sum, year) => sum + year.articles.length, 0);
   const controls = document.createElement('div');
@@ -42,17 +43,34 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
-  controls.append(label, select, status);
+  const publicationRow = document.createElement('div');
+  publicationRow.className = 'publication-filter-row';
+  publicationRow.append(label, select);
+
+  const yearRow = document.createElement('div');
+  yearRow.className = 'publication-filter-row';
+  const yearLabel = document.createElement('label');
+  yearLabel.htmlFor = 'archive-year';
+  yearLabel.textContent = 'Filter by year';
+  const yearSelect = document.createElement('select');
+  yearSelect.id = yearLabel.htmlFor;
+  yearSelect.add(new Option('All years', ''));
+  for (const { year } of yearSections) {
+    yearSelect.add(new Option(year, year));
+  }
+  yearRow.append(yearLabel, yearSelect);
+  controls.append(publicationRow, yearRow, status);
   archive.querySelector('#browse-archive').before(controls);
 
   function update() {
     const selected = select.value;
+    const selectedYear = yearSelect.value;
     const visibleYears = [];
     let shown = 0;
     for (const year of yearSections) {
       let visible = 0;
       for (const { item, publication } of year.articles) {
-        item.hidden = Boolean(selected && publication !== selected);
+        item.hidden = Boolean((selected && publication !== selected) || (selectedYear && year.year !== selectedYear));
         if (!item.hidden) visible++;
       }
       year.heading.hidden = year.list.hidden = visible === 0;
@@ -64,10 +82,13 @@ document.addEventListener('DOMContentLoaded', () => {
       if (index) yearLinks.append(' · ');
       yearLinks.append(link);
     });
-    status.textContent = format.format(shown) + ' of ' + format.format(total) + ' articles';
+    status.textContent = shown
+      ? format.format(shown) + ' of ' + format.format(total) + ' articles'
+      : 'No articles match these filters.';
   }
 
   select.addEventListener('change', update);
+  yearSelect.addEventListener('change', update);
   update();
 });
 </script>

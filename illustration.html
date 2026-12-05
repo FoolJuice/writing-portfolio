@@ -108,6 +108,9 @@ const image = viewer.querySelector('img');
 const position = viewer.querySelector('.viewer-position');
 let currentIndex = 0;
 let opener;
+let slideAnimation;
+let navigationVersion = 0;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function showImage(index) {
   currentIndex = (index + slides.length) % slides.length;
@@ -115,6 +118,25 @@ function showImage(index) {
   image.alt = slide.querySelector('img').alt;
   image.src = slide.href;
   position.textContent = (currentIndex + 1) + ' / ' + slides.length;
+}
+
+async function navigate(direction) {
+  const version = ++navigationVersion;
+  slideAnimation?.cancel();
+  showImage(currentIndex + direction);
+  if (reducedMotion.matches) return;
+
+  try {
+    await image.decode();
+  } catch {
+    return;
+  }
+  if (!viewer.open || version !== navigationVersion) return;
+  slideAnimation?.cancel();
+  slideAnimation = image.animate([
+    { transform: 'translateX(' + direction * 9 + '%) scale(.98)', opacity: .35 },
+    { transform: 'translateX(0) scale(1)', opacity: 1 }
+  ], { duration: 240, easing: 'cubic-bezier(.16, 1, .3, 1)' });
 }
 
 gallery.addEventListener('click', event => {
@@ -126,17 +148,21 @@ gallery.addEventListener('click', event => {
   viewer.showModal();
 });
 
-viewer.querySelector('.viewer-prev').addEventListener('click', () => showImage(currentIndex - 1));
-viewer.querySelector('.viewer-next').addEventListener('click', () => showImage(currentIndex + 1));
+viewer.querySelector('.viewer-prev').addEventListener('click', () => navigate(-1));
+viewer.querySelector('.viewer-next').addEventListener('click', () => navigate(1));
 
 viewer.addEventListener('keydown', event => {
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
-    showImage(currentIndex + (event.key === 'ArrowLeft' ? -1 : 1));
+    navigate(event.key === 'ArrowLeft' ? -1 : 1);
   }
 });
 
-viewer.addEventListener('close', () => opener.focus());
+viewer.addEventListener('close', () => {
+  navigationVersion++;
+  slideAnimation?.cancel();
+  opener.focus();
+});
 </script>
 </body>
 </html>

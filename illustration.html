@@ -110,7 +110,6 @@ let currentIndex = 0;
 let opener;
 let slideAnimation;
 let navigationVersion = 0;
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function showImage(index) {
   currentIndex = (index + slides.length) % slides.length;
@@ -124,7 +123,6 @@ async function navigate(direction) {
   const version = ++navigationVersion;
   slideAnimation?.cancel();
   showImage(currentIndex + direction);
-  if (reducedMotion.matches) return;
 
   try {
     await image.decode();

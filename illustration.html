@@ -51,6 +51,7 @@ body:has(.image-viewer[open]) { overflow: hidden; }
 .image-viewer button:hover { background: #444; }
 .image-viewer button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .viewer-close { grid-area: 1 / 3; }
+.viewer-prev, .viewer-next { display: grid; place-items: center; }
 .viewer-prev { grid-area: 2 / 1; }
 .viewer-next { grid-area: 2 / 3; }
 .viewer-position { grid-area: 3 / 2; margin: 0; }
@@ -95,9 +96,9 @@ body:has(.image-viewer[open]) { overflow: hidden; }
   <form method="dialog" class="viewer-close">
     <button type="submit" aria-label="Close image viewer" autofocus>×</button>
   </form>
-  <button type="button" class="viewer-prev" aria-label="Previous image">‹</button>
+  <button type="button" class="viewer-prev" aria-label="Previous image"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13,4 7,10 13,16"/></svg></button>
   <img alt="">
-  <button type="button" class="viewer-next" aria-label="Next image">›</button>
+  <button type="button" class="viewer-next" aria-label="Next image"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7,4 13,10 7,16"/></svg></button>
   <p class="viewer-position" aria-live="polite" aria-atomic="true"></p>
 </dialog>
 <script>

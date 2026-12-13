@@ -6,6 +6,12 @@
 <title>Article Archive | Jake Buchalter</title>
 <link rel="stylesheet" href="styles.css?v=white-nav-lines">
 <style>
+  .archive a {
+    text-decoration: none;
+    border-bottom: 1px solid #fff;
+    padding-bottom: 2px;
+  }
+  .archive a:is(:hover, :focus-visible) { border-bottom-width: 2px; }
   .publication-filter { margin: 1.25rem 0; }
   .publication-filter select { font: inherit; color: inherit; background: #fbf7f3; border: 1px solid currentColor; border-radius: 4px; padding: .4em .65em; margin-inline: .45em; }
   .publication-filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem; margin-block: .5rem; }

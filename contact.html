@@ -5,6 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact | Jake Buchalter</title>
 <link rel="stylesheet" href="styles.css?v=white-nav-lines">
+<style>
+body:not(.archive-page) main p { max-width: none; }
+main a[href="mailto:jacobbuchalter@gmail.com"] {
+  display: inline-block;
+  font-size: min(2em, 8vw);
+  line-height: 1.2;
+  margin-block: 0.25em;
+  -webkit-text-stroke: 5px #000;
+  paint-order: stroke fill;
+  text-decoration: none;
+  border-bottom: 2px solid #fff;
+}
+main a[href="mailto:jacobbuchalter@gmail.com"]:is(:hover, :focus-visible) {
+  border-bottom-width: 3px;
+}
+</style>
 </head>
 <body class="">
 <header class="site-header">

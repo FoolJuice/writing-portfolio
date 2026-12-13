@@ -41,3 +41,12 @@ body:not(.archive-page) main a { overflow-wrap: anywhere; }
 .articles { list-style: none; padding: 20px 0 0; }
 .articles:has(+ h3) { padding-bottom: 20px; }
 .articles li { margin-block: .35em; }
+
+
+/* Match the homepage links on all interior pages. */
+body:not(:has(main .hero)),
+body:not(:has(main .hero)) :is(button, select, option) {
+  -webkit-text-stroke: 3px #000;
+  paint-order: stroke fill;
+  text-shadow: 0 1px 0 #000;
+}

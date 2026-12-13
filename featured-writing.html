@@ -26,6 +26,30 @@ body:not(.archive-page) main.featured { width: min(100%, 1005px); padding-inline
 .featured b { border-bottom: 1px solid #fff; padding-bottom: 2px; }
 .featured a:is(:hover, :focus-visible) b { border-bottom: 2px solid #75f6cd; }
 .featured a:focus-visible { outline: 3px solid #75f6cd; outline-offset: -4px; }
+/* Extend the artwork into the margins only on wide screens. */
+@media (min-width: 1005px) {
+  body:not(.archive-page) main.featured { width: 100%; max-width: none; }
+  .featured li {
+    position: relative;
+    overflow: hidden;
+    background-size: 1005px auto;
+  }
+  .featured a { width: 1005px; margin-inline: auto; padding-inline: 50px; }
+  .featured li::before, .featured li::after {
+    content: "";
+    position: absolute;
+    top: -60px;
+    bottom: -60px;
+    width: calc((100% - 1005px) / 2 + 120px);
+    background-image: inherit;
+    background-position: center;
+    background-size: cover;
+    filter: blur(22px) brightness(.74);
+    pointer-events: none;
+  }
+  .featured li::before { left: -60px; clip-path: inset(0 60px 0 0); }
+  .featured li::after { right: -60px; clip-path: inset(0 0 0 60px); }
+}
 </style>
 </head>
 <body class="">

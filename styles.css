@@ -50,3 +50,17 @@ body:not(:has(main .hero)) :is(button, select, option) {
   paint-order: stroke fill;
   text-shadow: 0 1px 0 #000;
 }
+
+
+/* Draw navigation underlines independently of the lettering. */
+.site-header nav a { position: relative; text-decoration: none; }
+.site-header nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 2px;
+  border-bottom: 1px solid #fff;
+  pointer-events: none;
+}
+.site-header nav a:is([aria-current="page"], :hover, :focus-visible)::after {
+  border-bottom-width: 2px;
+}

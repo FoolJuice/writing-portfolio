@@ -54,7 +54,7 @@ body:has(.image-viewer[open]) { overflow: hidden; }
 .image-viewer button:hover { background: #444; }
 .image-viewer button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .viewer-close { grid-area: 1 / 3; }
-.viewer-prev, .viewer-next { display: grid; place-items: center; }
+.viewer-prev, .viewer-next { position: relative; z-index: 2; display: grid; place-items: center; }
 .viewer-prev { grid-area: 2 / 1; }
 .viewer-next { grid-area: 2 / 3; }
 .viewer-position { grid-area: 3 / 2; margin: 0; }

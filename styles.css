@@ -43,8 +43,8 @@ body:not(.archive-page) main a { overflow-wrap: anywhere; }
 .articles li { margin-block: .35em; }
 
 
-/* Match the homepage links on all interior pages. */
-body:not(:has(main .hero)),
+/* Keep the interior text effects out of the shared header. */
+main:not(:has(.hero)),
 body:not(:has(main .hero)) :is(button, select, option) {
   -webkit-text-stroke: 3px #000;
   paint-order: stroke fill;
@@ -53,7 +53,13 @@ body:not(:has(main .hero)) :is(button, select, option) {
 
 
 /* Draw navigation underlines independently of the lettering. */
-.site-header nav a { position: relative; text-decoration: none; }
+.site-header nav a {
+  position: relative;
+  color: #fff;
+  text-decoration: none;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
 .site-header nav a::after {
   content: "";
   position: absolute;

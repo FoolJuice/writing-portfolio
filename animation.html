@@ -134,7 +134,26 @@ const previews = new IntersectionObserver(changes => {
 });
 for (const entry of entries) {
   const item = entry.firstElementChild;
-  if (item.matches('video')) previews.observe(item);
+  if (item.matches('video')) {
+    item.muted = true;
+    const showFrame = () => {
+      if (item.paused && !item.currentTime && Number.isFinite(item.duration)) {
+        item.currentTime = Math.min(2.5, item.duration * 0.3);
+      }
+    };
+    if (item.readyState) showFrame();
+    else item.addEventListener('loadedmetadata', showFrame, {once: true});
+    const playPreview = () => {
+      if (!viewer.open && !reduced.matches) item.play().catch(showFrame);
+    };
+    entry.addEventListener('pointerenter', playPreview);
+    entry.addEventListener('focus', playPreview);
+    item.addEventListener('canplay', () => {
+      const rect = item.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < innerHeight) playPreview();
+    }, {once: true});
+    previews.observe(item);
+  }
   const hide = () => { entry.hidden = true; previews.unobserve(item); };
   item.addEventListener('error', hide);
   if (item.error || (item.complete && !item.naturalWidth)) hide();

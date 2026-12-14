@@ -100,7 +100,7 @@ body:has(.image-viewer[open]) { overflow: hidden; }
         {% if ext == ".gif" %}
           <img alt="{{ label }}" src="{{ url }}">
         {% else %}
-          <video muted loop playsinline preload="metadata" src="{{ url }}"></video>
+          <video autoplay muted loop playsinline preload="metadata" src="{{ url }}"></video>
         {% endif %}
       </a>
     {% endunless %}
@@ -125,36 +125,47 @@ const viewer = document.querySelector('.image-viewer');
 let image = viewer.querySelector('img');
 const position = viewer.querySelector('.viewer-position');
 const slides = () => entries.filter(a => !a.hidden);
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const visiblePreviews = new Set();
+function playPreview(video) {
+  if (viewer.open || document.hidden || !visiblePreviews.has(video)) return;
+  video.muted = true;
+  if (!video.paused) return;
+  video.play().catch(() => {
+    // Keep a useful still if the browser blocks autoplay.
+    if (video.paused && !video.currentTime && Number.isFinite(video.duration)) {
+      video.currentTime = Math.min(2.5, video.duration * 0.3);
+    }
+  });
+}
+function resumePreviews() {
+  visiblePreviews.forEach(playPreview);
+}
 const previews = new IntersectionObserver(changes => {
   for (const {target, isIntersecting} of changes) {
-    if (isIntersecting && !viewer.open && !reduced.matches) target.play().catch(() => {});
-    else target.pause();
+    if (isIntersecting) {
+      visiblePreviews.add(target);
+      playPreview(target);
+    } else {
+      visiblePreviews.delete(target);
+      target.pause();
+    }
   }
 });
+document.addEventListener('visibilitychange', resumePreviews);
+window.addEventListener('pageshow', resumePreviews);
+document.addEventListener('pointerdown', resumePreviews, {passive: true});
+document.addEventListener('keydown', resumePreviews);
 for (const entry of entries) {
   const item = entry.firstElementChild;
   if (item.matches('video')) {
     item.muted = true;
-    const showFrame = () => {
-      if (item.paused && !item.currentTime && Number.isFinite(item.duration)) {
-        item.currentTime = Math.min(2.5, item.duration * 0.3);
-      }
-    };
-    if (item.readyState) showFrame();
-    else item.addEventListener('loadedmetadata', showFrame, {once: true});
-    const playPreview = () => {
-      if (!viewer.open && !reduced.matches) item.play().catch(showFrame);
-    };
-    entry.addEventListener('pointerenter', playPreview);
-    entry.addEventListener('focus', playPreview);
-    item.addEventListener('canplay', () => {
-      const rect = item.getBoundingClientRect();
-      if (rect.bottom > 0 && rect.top < innerHeight) playPreview();
-    }, {once: true});
+    item.addEventListener('volumechange', () => {
+      if (!item.muted) item.muted = true;
+    });
+    item.addEventListener('canplay', () => playPreview(item), {once: true});
     previews.observe(item);
   }
-  const hide = () => { entry.hidden = true; previews.unobserve(item); };
+  const hide = () => { entry.hidden = true; visiblePreviews.delete(item); previews.unobserve(item); };
   item.addEventListener('error', hide);
   if (item.error || (item.complete && !item.naturalWidth)) hide();
 }
@@ -224,7 +235,7 @@ viewer.addEventListener('close', () => {
   navigationVersion++;
   slideAnimation?.cancel();
   if (image.matches('video')) image.pause();
-  gallery.querySelectorAll('video').forEach(v => { previews.unobserve(v); previews.observe(v); });
+  resumePreviews();
   opener.focus();
 });
 </script>

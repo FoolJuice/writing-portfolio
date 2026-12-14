@@ -93,7 +93,7 @@ body:has(.image-viewer[open]) { overflow: hidden; }
   {% assign ext = file.extname | downcase %}
   {% if formats contains ext and file.path contains "/" %}
     {% assign path = file.path | remove_first: "/" %}
-    {% unless path contains "/" %}
+    {% unless path contains "/" or path == "ezgif.com-resize_1-1.gif" %}
       {% assign url = path | url_encode | replace: "+", "%20" %}
       {% assign label = file.basename | replace: "_", " " | escape %}
       <a href="{{ url }}" aria-label="{{ label }}">

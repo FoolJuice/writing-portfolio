@@ -90,22 +90,30 @@ body:has(.image-viewer[open]) { overflow: hidden; }
 <div class="art-grid">
 {% assign formats = ".gif,.mp4,.webm,.mov" | split: "," %}
 {% assign hidden_animations = "ezgif.com-resize_1-1.gif|VID_283890821_180410_604.mp4|VID_332020924_092958_081.mp4|test.webm|video_editor_2_temp.mp4|Daisy_Finished.webm|Final All Three.webm|Final_Gibi.webm|KtgQK2o.mp4|MistletoeUltraSuperDuperFinal.webm|TerabyteFinalFinalFinalFinalFinalFinalTheFinale.webm|hPYe51C.mp4" | split: "|" %}
-{% for file in site.static_files %}
-  {% assign ext = file.extname | downcase %}
-  {% if formats contains ext and file.path contains "/" %}
-    {% assign path = file.path | remove_first: "/" %}
-    {% unless path contains "/" or hidden_animations contains path %}
-      {% assign url = path | url_encode | replace: "+", "%20" %}
-      {% assign label = file.basename | replace: "_", " " | escape %}
-      <a href="{{ url }}" aria-label="{{ label }}">
-        {% if ext == ".gif" %}
-          <img alt="{{ label }}" src="{{ url }}">
-        {% else %}
-          <video autoplay muted loop playsinline preload="metadata" src="{{ url }}"></video>
+{% assign gallery_order = "GibiASMR Commission For Twitch.mp4|ezgif.com-resize_1.gif|ezgif.com-resize_2.gif|Terabyte.gif|Full_animation (1).webm|Comp_1_4_3.mp4|All Notifs For GibiASMR Animation (1).gif|Fast ASMR Commission Work.mp4|GBOFullAnim.gif|VID_168880915_001024_335.mp4|All Coins.mp4|JDYZgsC.gif|__new__" | split: "|" %}
+{% for item in gallery_order %}
+  {% for file in site.static_files %}
+    {% assign ext = file.extname | downcase %}
+    {% if formats contains ext and file.path contains "/" %}
+      {% assign path = file.path | remove_first: "/" %}
+      {% unless path contains "/" or hidden_animations contains path %}
+        {% if item == "__new__" %}
+          {% if gallery_order contains path %}{% continue %}{% endif %}
+        {% elsif item != path %}
+          {% continue %}
         {% endif %}
-      </a>
-    {% endunless %}
-  {% endif %}
+        {% assign url = path | url_encode | replace: "+", "%20" %}
+        {% assign label = file.basename | replace: "_", " " | escape %}
+        <a href="{{ url }}" aria-label="{{ label }}">
+          {% if ext == ".gif" %}
+            <img alt="{{ label }}" src="{{ url }}">
+          {% else %}
+            <video autoplay muted loop playsinline preload="metadata" src="{{ url }}"></video>
+          {% endif %}
+        </a>
+      {% endunless %}
+    {% endif %}
+  {% endfor %}
 {% endfor %}
 </div>
 </section>

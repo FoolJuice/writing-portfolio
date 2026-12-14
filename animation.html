@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!doctype html>
 <html lang="en">
 <head>
@@ -85,26 +88,24 @@ body:has(.image-viewer[open]) { overflow: hidden; }
 <h1>Animation</h1>
 <section id="animations">
 <div class="art-grid">
-<a href="Stinger.webm" aria-label="Stinger"><video muted loop playsinline preload="metadata" src="Stinger.webm"></video></a>
-<a href="Full_animation.webm" aria-label="Full animation"><video muted loop playsinline preload="metadata" src="Full_animation.webm"></video></a>
-<a href="Animation_1.webm" aria-label="Animation 1"><video muted loop playsinline preload="metadata" src="Animation_1.webm"></video></a>
-<a href="Daisy%20Animation%20for%20Gibi.mp4" aria-label="Daisy animation for Gibi"><video muted loop playsinline preload="metadata" src="Daisy%20Animation%20for%20Gibi.mp4"></video></a>
-<a href="HeartbeatAnim.gif" aria-label="Heartbeat"><img alt="Heartbeat" src="HeartbeatAnim.gif"></a>
-<a href="RaidIncAnim.gif" aria-label="Incoming raid"><img alt="Incoming raid" src="RaidIncAnim.gif"></a>
-<a href="GBOFullAnim.gif" aria-label="GBO animation"><img alt="GBO animation" src="GBOFullAnim.gif"></a>
-<a href="NewFollowAnim.gif" aria-label="New follower"><img alt="New follower" src="NewFollowAnim.gif"></a>
-<a href="ThankYouAnim.gif" aria-label="Thank you"><img alt="Thank you" src="ThankYouAnim.gif"></a>
-<a href="Final_Gibi.webm" aria-label="Gibi animation"><video muted loop playsinline preload="metadata" src="Final_Gibi.webm"></video></a>
-<a href="Comp_1_4_3.mp4" aria-label="Composition 1.4.3"><video muted loop playsinline preload="metadata" src="Comp_1_4_3.mp4"></video></a>
-<a href="Full_animation%20(1).webm" aria-label="Full animation, alternate file"><video muted loop playsinline preload="metadata" src="Full_animation%20(1).webm"></video></a>
-<a href="All%20Notifs%20For%20GibiASMR%20Animation%20(1).gif" aria-label="GibiASMR notification animations"><img alt="GibiASMR notification animations" src="All%20Notifs%20For%20GibiASMR%20Animation%20(1).gif"></a>
-<a href="GibiASMR%20Commission%20For%20Twitch.mp4" aria-label="GibiASMR Twitch commission"><video muted loop playsinline preload="metadata" src="GibiASMR%20Commission%20For%20Twitch.mp4"></video></a>
-<a href="Fast%20ASMR%20Commission%20Work.mp4" aria-label="Fast ASMR commission"><video muted loop playsinline preload="metadata" src="Fast%20ASMR%20Commission%20Work.mp4"></video></a>
-<a href="All%20Coins.mp4" aria-label="All coins"><video muted loop playsinline preload="metadata" src="All%20Coins.mp4"></video></a>
-<a href="Final%20All%20Three.webm" aria-label="All three animations"><video muted loop playsinline preload="metadata" src="Final%20All%20Three.webm"></video></a>
-<a href="hPYe51C.mp4" aria-label="Animation clip"><video muted loop playsinline preload="metadata" src="hPYe51C.mp4"></video></a>
-<a href="test.webm" aria-label="Animation test"><video muted loop playsinline preload="metadata" src="test.webm"></video></a>
-<a href="Full%20Comp%20Retry.mov" aria-label="Full composition"><video muted loop playsinline preload="metadata" src="Full%20Comp%20Retry.mov"></video></a>
+{% assign formats = ".gif,.mp4,.webm,.mov" | split: "," %}
+{% for file in site.static_files %}
+  {% assign ext = file.extname | downcase %}
+  {% if formats contains ext and file.path contains "/" %}
+    {% assign path = file.path | remove_first: "/" %}
+    {% unless path contains "/" %}
+      {% assign url = path | url_encode | replace: "+", "%20" %}
+      {% assign label = file.basename | replace: "_", " " | escape %}
+      <a href="{{ url }}" aria-label="{{ label }}">
+        {% if ext == ".gif" %}
+          <img alt="{{ label }}" src="{{ url }}">
+        {% else %}
+          <video muted loop playsinline preload="metadata" src="{{ url }}"></video>
+        {% endif %}
+      </a>
+    {% endunless %}
+  {% endif %}
+{% endfor %}
 </div>
 </section>
 </main>
@@ -158,7 +159,7 @@ function showImage(index) {
   }
   image.replaceWith(next);
   image = next;
-  image.src = slide.href;
+  if (next.matches("video")) next.play().catch(() => {});
   position.textContent = (currentIndex + 1) + ' / ' + list.length;
 }
 

@@ -89,11 +89,12 @@ body:has(.image-viewer[open]) { overflow: hidden; }
 <section id="animations">
 <div class="art-grid">
 {% assign formats = ".gif,.mp4,.webm,.mov" | split: "," %}
+{% assign alternate_exports = "ezgif.com-resize_1-1.gif|VID_283890821_180410_604.mp4|VID_332020924_092958_081.mp4|test.webm|video_editor_2_temp.mp4" | split: "|" %}
 {% for file in site.static_files %}
   {% assign ext = file.extname | downcase %}
   {% if formats contains ext and file.path contains "/" %}
     {% assign path = file.path | remove_first: "/" %}
-    {% unless path contains "/" or path == "ezgif.com-resize_1-1.gif" %}
+    {% unless path contains "/" or alternate_exports contains path %}
       {% assign url = path | url_encode | replace: "+", "%20" %}
       {% assign label = file.basename | replace: "_", " " | escape %}
       <a href="{{ url }}" aria-label="{{ label }}">

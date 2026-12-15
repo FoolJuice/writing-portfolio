@@ -235,7 +235,7 @@ stage.addEventListener('pointerup', e => {
     return;
   }
   lastTap = {...p, time: e.timeStamp};
-  zoomAt(zoom >= 6 ? 1 : zoom * 2, p);
+  if (zoom === 1) zoomAt(2, p);
 });
 stage.addEventListener('dblclick', resetZoom);
 for (const event of ['pointercancel','lostpointercapture']) {

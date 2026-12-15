@@ -10,9 +10,26 @@ body.illustration-page main { width: min(100%, 1160px); max-width: none; }
 .illustration-page h2 { font-family: Qilka, Georgia, serif; }
 .illustration-page section { margin-top: 44px; scroll-margin-top: 20px; }
 .gallery-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; }
-.art-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; container-type: inline-size; }
-.art-grid a { flex: none; }
-.art-grid img { display: block; width: auto; height: min(240px, 46cqi); border: 6px solid #fff; box-shadow: 0 6px 14px rgba(0, 0, 0, .65); }
+.art-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 22px);
+}
+.art-grid a {
+  display: block;
+  position: relative;
+  aspect-ratio: 3 / 2;
+  border: clamp(3px, .6vw, 6px) solid #fff;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .65);
+}
+.art-grid img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 body:has(.image-viewer[open]) { overflow: hidden; }
 .image-viewer {
   position: fixed;
@@ -67,9 +84,9 @@ body:has(.image-viewer[open]) { overflow: hidden; }
 <section id="design">
 <div class="art-grid">
 <a href="IMG_20181009_163202_477.jpg"><img src="IMG_20181009_163202_477.jpg" alt="Graphic design sample 6" width="1080" height="1080" loading="lazy" decoding="async"></a>
-<a href="New%20Project%20(16).png"><img src="New%20Project%20(16).png" alt="Graphic design sample 8" width="995" height="429" style="height: min(240px, 42cqi)" loading="lazy" decoding="async"></a>
+<a href="New%20Project%20(16).png"><img src="New%20Project%20(16).png" alt="Graphic design sample 8" width="995" height="429" loading="lazy" decoding="async"></a>
 <a href="Use%20this2.png"><img src="Use%20this2.png" alt="Graphic design sample 9" width="1589" height="1014" loading="lazy" decoding="async"></a>
-<a href="Full_Size.png"><img src="Full_Size.png" alt="Graphic design sample 5" width="542" height="181" style="height: min(240px, 33cqi)" loading="lazy" decoding="async"></a>
+<a href="Full_Size.png"><img src="Full_Size.png" alt="Graphic design sample 5" width="542" height="181" loading="lazy" decoding="async"></a>
 <a href="IMG_20181223_201356_028.jpg"><img src="IMG_20181223_201356_028.jpg" alt="Graphic design sample 7" width="1200" height="708" loading="lazy" decoding="async"></a>
 <a href="Ship%20Wheel.png"><img src="Ship%20Wheel.png" alt="Ship Wheel" width="1201" height="1197" loading="lazy" decoding="async"></a>
 <a href="Side%20Coin.png"><img src="Side%20Coin.png" alt="Side Coin" width="756" height="843" loading="lazy" decoding="async"></a>

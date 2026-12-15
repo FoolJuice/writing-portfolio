@@ -63,7 +63,28 @@ body:has(.image-viewer[open]) { overflow: hidden; }
   gap: clamp(4px, 1.5vw, 20px);
 }
 .image-viewer::backdrop { background: #111; }
-.image-viewer img { grid-area: 2 / 2; width: 100%; height: 100%; object-fit: contain; }
+.zoom-stage {
+  grid-area: 2 / 2;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: zoom-in;
+}
+.zoom-stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.zoom-stage.zoomed { cursor: grab; }
+.zoom-stage.zoomed:active { cursor: grabbing; }
+.zoom-tools { grid-area: 1 / 2; display: flex; align-items: center; gap: 4px; }
+.image-viewer .zoom-tools button { display: grid; place-items: center; font: 22px/1 system-ui, sans-serif; }
+.image-viewer .zoom-tools .zoom-reset { width: 62px; border-radius: 22px; font-size: 14px; }
+.zoom-tools button:disabled { opacity: .45; cursor: default; }
 .image-viewer button {
   width: 44px;
   height: 44px;
@@ -124,7 +145,14 @@ body:has(.image-viewer[open]) { overflow: hidden; }
     <button type="submit" aria-label="Close image viewer" autofocus>×</button>
   </form>
   <button type="button" class="viewer-prev" aria-label="Previous image"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13,4 7,10 13,16"/></svg></button>
-  <img alt="">
+  <div class="zoom-tools" role="group" aria-label="Image zoom">
+    <button type="button" aria-label="Zoom out" title="Zoom out (−)" disabled>−</button>
+    <button type="button" class="zoom-reset" aria-label="Reset zoom" title="Reset zoom (0)">100%</button>
+    <button type="button" aria-label="Zoom in" title="Zoom in (+)">+</button>
+  </div>
+  <div class="zoom-stage" title="Click to zoom, drag to pan, double-click to reset">
+    <img alt="" draggable="false">
+  </div>
   <button type="button" class="viewer-next" aria-label="Next image"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7,4 13,10 7,16"/></svg></button>
   <p class="viewer-position" aria-live="polite" aria-atomic="true"></p>
 </dialog>
@@ -139,7 +167,110 @@ let opener;
 let slideAnimation;
 let navigationVersion = 0;
 
+const stage = viewer.querySelector('.zoom-stage');
+const [minus, fit, plus] = viewer.querySelectorAll('.zoom-tools button');
+const pointers = new Map();
+let zoom = 1, offsetX = 0, offsetY = 0;
+let startPoint, moved, lastTap;
+
+function drawZoom() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  const ratio = Math.min(w / (image.naturalWidth || 1), h / (image.naturalHeight || 1));
+  const limitX = Math.max(0, (image.naturalWidth * ratio * zoom - w) / 2);
+  const limitY = Math.max(0, (image.naturalHeight * ratio * zoom - h) / 2);
+  offsetX = Math.min(limitX, Math.max(-limitX, offsetX));
+  offsetY = Math.min(limitY, Math.max(-limitY, offsetY));
+  image.style.transform = 'translate(' + offsetX + 'px,' + offsetY + 'px) scale(' + zoom + ')';
+  stage.classList.toggle('zoomed', zoom > 1);
+  fit.textContent = Math.round(zoom * 100) + '%';
+  minus.disabled = zoom === 1;
+  plus.disabled = zoom === 6;
+}
+
+function resetZoom() {
+  pointers.clear();
+  lastTap = null;
+  zoom = 1;
+  offsetX = offsetY = 0;
+  drawZoom();
+}
+
+function zoomAt(value, from = {x: 0, y: 0}, to = from) {
+  slideAnimation?.cancel();
+  const next = Math.max(1, Math.min(6, value));
+  offsetX = to.x + (offsetX - from.x) * next / zoom;
+  offsetY = to.y + (offsetY - from.y) * next / zoom;
+  zoom = next;
+  drawZoom();
+}
+
+function point(e) {
+  const box = stage.getBoundingClientRect();
+  return {x: e.clientX - box.left - box.width / 2, y: e.clientY - box.top - box.height / 2};
+}
+const distance = (a,b) => Math.hypot(a.x - b.x, a.y - b.y);
+const middle = (a,b) => ({x: (a.x + b.x)/2, y: (a.y + b.y)/2});
+
+minus.onclick = () => zoomAt(zoom / 1.5);
+plus.onclick = () => zoomAt(zoom * 1.5);
+fit.onclick = resetZoom;
+viewer.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (['+', '=', '-', '0'].includes(e.key)) {
+    e.preventDefault();
+    if (e.key === '0') resetZoom();
+    else zoomAt(zoom * (e.key === '-' ? 1 / 1.5 : 1.5));
+  }
+});
+stage.addEventListener('wheel', e => {
+  if (!e.deltaY) return;
+  e.preventDefault();
+  const delta = e.deltaY * (e.deltaMode ? 24 : 1);
+  zoomAt(zoom * Math.exp(Math.max(-0.6, Math.min(0.6, -delta * 0.002))), point(e));
+}, {passive: false});
+
+stage.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || pointers.size >= 2) return;
+  stage.setPointerCapture(e.pointerId);
+  startPoint = point(e);
+  moved = pointers.size > 0;
+  pointers.set(e.pointerId, startPoint);
+});
+stage.addEventListener('pointermove', e => {
+  const previous = pointers.get(e.pointerId);
+  if (!previous) return;
+  const current = point(e);
+  if (!moved && distance(startPoint, current) < 4) return;
+  moved = true;
+  lastTap = null;
+  pointers.set(e.pointerId, current);
+  if (pointers.size === 2) {
+    const other = [...pointers.values()].find(p => p !== current);
+    const factor = distance(current, other) / Math.max(1, distance(previous, other));
+    zoomAt(zoom * factor, middle(previous, other), middle(current, other));
+  } else if (zoom > 1) {
+    zoomAt(zoom, previous, current);
+  }
+});
+stage.addEventListener('pointerup', e => {
+  if (!pointers.delete(e.pointerId) || pointers.size || moved) return;
+  const p = point(e);
+  if (lastTap && e.timeStamp - lastTap.time < 350 && distance(p,lastTap) < 24) {
+    resetZoom();
+    return;
+  }
+  lastTap = {...p, time: e.timeStamp};
+  zoomAt(zoom >= 6 ? 1 : zoom * 2, p);
+});
+stage.addEventListener('dblclick', resetZoom);
+for (const event of ['pointercancel','lostpointercapture']) {
+  stage.addEventListener(event, e => pointers.delete(e.pointerId));
+}
+new ResizeObserver(drawZoom).observe(stage);
+image.addEventListener('load', drawZoom);
+
 function showImage(index) {
+  resetZoom();
   currentIndex = (index + slides.length) % slides.length;
   const slide = slides[currentIndex];
   image.alt = slide.querySelector('img').alt;
@@ -157,7 +288,7 @@ async function navigate(direction) {
   } catch {
     return;
   }
-  if (!viewer.open || version !== navigationVersion) return;
+  if (!viewer.open || version !== navigationVersion || zoom !== 1) return;
   slideAnimation?.cancel();
   slideAnimation = image.animate([
     { transform: 'translateX(' + direction * 9 + '%) scale(.98)', opacity: .35 },
@@ -187,6 +318,7 @@ viewer.addEventListener('keydown', event => {
 viewer.addEventListener('close', () => {
   navigationVersion++;
   slideAnimation?.cancel();
+  resetZoom();
   opener.focus();
 });
 </script>

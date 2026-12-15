@@ -88,7 +88,25 @@ body:has(.image-viewer[open]) { overflow: hidden; }
 }
 .image-viewer button:hover { background: #444; }
 .image-viewer button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.viewer-close { grid-area: 1 / 3; }
+.viewer-close { grid-area: 1 / 3; margin: 0; }
+.image-viewer .viewer-close button {
+  appearance: none;
+  position: relative;
+  display: block;
+  padding: 0;
+  line-height: 0;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+}
+.image-viewer .viewer-close svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: block;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
 .viewer-prev, .viewer-next { display: grid; place-items: center; }
 .viewer-prev { grid-area: 2 / 1; }
 .viewer-next { grid-area: 2 / 3; }
@@ -117,7 +135,7 @@ body:has(.image-viewer[open]) { overflow: hidden; }
 </main>
 <dialog class="image-viewer" aria-label="Expanded graphic design">
   <form method="dialog" class="viewer-close">
-    <button type="submit" aria-label="Close image viewer" autofocus>×</button>
+    <button type="submit" aria-label="Close image viewer" autofocus><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3L17 17M17 3L3 17"/></svg></button>
   </form>
   <button type="button" class="viewer-prev" aria-label="Previous image"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13,4 7,10 13,16"/></svg></button>
   <div class="zoom-tools" role="group" aria-label="Image zoom">
